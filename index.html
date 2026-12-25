@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Перший сніг</title>
+<meta name="description" content="Сноуборд у браузері: катайся сам або з друзями на одній горі.">
+<meta property="og:title" content="Перший сніг">
+<meta property="og:description" content="Сноуборд у браузері. Заходь, катаймося разом.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#13202b;--soft:#51626f;--paper:#fff;--line:#d5dee5;--red:#d9261c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#b9cfe4;color:var(--ink);font:16px/1.45 "Golos Text",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,.num{font-family:Unbounded,"Golos Text",sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;cursor:pointer;background:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Гра: сноубордист на схилі"></canvas>
+
+<style>
+#menu{position:fixed;inset:0;pointer-events:none;--sw:clamp(340px,36vw,560px)}
+#menu::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--sw);background:linear-gradient(180deg,#101b26f7,#0b141df2);clip-path:polygon(0 0,100% 0,calc(100% - 92px) 100%,0 100%)}
+#menu::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--sw) + 12px);background:var(--red);clip-path:polygon(calc(100% - 12px) 0,100% 0,calc(100% - 92px) 100%,calc(100% - 104px) 100%)}
+#menu.lb::before,#menu.lb::after{display:none}
+#main,#dock,#lobby{pointer-events:auto;z-index:1}
+#main{position:absolute;inset:0 auto 0 0;width:var(--sw);padding:clamp(20px,3.4vw,46px) 110px clamp(18px,2.6vw,34px) clamp(20px,3.2vw,50px);display:flex;flex-direction:column;color:#fff;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent}
+#menu h1{font-size:clamp(34px,4.2vw,62px);font-weight:800;line-height:.98;margin:0 0 auto;letter-spacing:-.01em;transform:skewX(-9deg);transform-origin:0 100%}#menu h1 span{display:block}
+#main.w h1{font-size:22px;margin-bottom:18px}#main.w h1 span{display:inline}#main.w #me{display:none}
+.nv{display:block;position:relative;color:#fff;font:600 clamp(18px,1.75vw,25px)/1.15 Unbounded,"Golos Text",sans-serif;text-align:left;padding:11px 0;transition:transform .16s ease-out}.nv::before{content:"";position:absolute;left:-22px;top:50%;width:0;height:5px;margin-top:-2px;background:var(--red);transition:width .16s ease-out}.nv:hover,.nv:focus-visible{transform:translateX(12px)}.nv:hover::before,.nv:focus-visible::before{width:14px}
+.nv.s{font-size:clamp(16px,1.35vw,19px);padding:9px 0}.nv.bk{font:500 16px "Golos Text",sans-serif;color:#b9c7d3;margin-top:6px}
+#menu .big{font:600 clamp(19px,1.8vw,26px)/1.1 Unbounded,"Golos Text",sans-serif;padding:17px 30px;border-radius:0;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);padding-right:44px;margin-left:calc(clamp(20px,3.2vw,50px)*-1);padding-left:clamp(20px,3.2vw,50px);margin-bottom:6px}
+#lobby .big{clip-path:none!important;margin:0!important;padding:10px 22px!important;font:600 17px "Golos Text",sans-serif!important;border-radius:6px!important}
+#dock{position:absolute;right:clamp(16px,3vw,44px);bottom:clamp(16px,2.6vw,34px);left:var(--sw);display:flex;justify-content:center;align-items:flex-end;gap:14px 26px;flex-wrap:wrap}
+#lkS{display:flex;align-items:center;gap:4px;background:#0f1a24e6;color:#fff;border-radius:8px;height:58px;padding:0 6px}#lkS b{min-width:132px;text-align:center;font-weight:600;font-size:16px}#main.w~#dock #lkS{display:none}#lkS button{width:44px;height:44px;border-radius:6px;font-size:22px;line-height:1}#lkS button:hover{background:#ffffff1f}
+#dock .vehs{width:auto}#dock .vehs button{width:82px;border:0;background:#0f1a24e6;color:#fff;border-radius:8px;min-height:58px}#dock .vehs button:hover{background:#22394b}#dock .vehs button[aria-pressed=true]{background:#fff;color:var(--ink)}
+#scW{gap:0;align-items:stretch;padding-bottom:20px}#wrG{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 20px}.lkc{padding:0;border-radius:8px;overflow:hidden;background:#1d2d3b;color:#fff;font-size:14px;font-weight:600;outline-offset:2px;min-height:0}.lkc img{display:block;width:100%;aspect-ratio:9/10;object-fit:cover}.lkc span{display:block;padding:6px 4px 7px;white-space:nowrap}.lkc[aria-pressed=true]{outline:3px solid var(--red)}.lkc:hover{background:#2b4256}
+#scW h2{font-size:clamp(24px,2.4vw,34px);margin:0 0 14px;font-weight:800}#scW .lab{color:#b9c7d3;font-size:14px;margin:0 0 6px}#scW .seg{margin-bottom:14px}#scW .seg button{border-color:#ffffff42;color:#fff;padding:5px 11px}#scW .seg button:hover{border-color:#fff}#scW .seg button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}#scW .seg .sw{width:38px;min-height:38px;border-color:#ffffff38}#scW .seg .sw[aria-pressed=true]{background:var(--c);outline:3px solid #fff}
+#load{color:#fff}#main #bar{background:#ffffff30}
+@media(max-width:900px){#menu{--sw:100vw}#menu::before{inset:auto 0 0;width:auto;height:62%;clip-path:polygon(0 38px,100% 0,100% 100%,0 100%)}#menu::after{display:none}#main{inset:auto 0 0;width:auto;height:62%;padding:58px 22px 90px}#main.w{height:62%}#menu h1{margin:0 0 14px;font-size:30px}#menu h1 span{display:inline}#dock{left:12px;right:12px;bottom:12px;gap:8px}#lkS,#main.w~#dock{display:none}#main.w{padding-bottom:24px}#dock::before{content:'';position:absolute;inset:-14px -12px -12px;background:#0b141d}#dock .vehs{position:relative}#dock .vehs button{width:auto;flex:1}#dock .vehs{width:100%}}
+@media(max-height:720px) and (min-width:901px){#menu h1{font-size:clamp(28px,3.4vw,46px)}.nv{padding:7px 0}.nv.s{padding:6px 0}}
+#go{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:22px 0 18px;width:100%}#go .sc{width:100%}#scM,#scS{gap:0!important}
+.big{background:var(--red);color:#fff;font-weight:600;font-size:18px;padding:14px 28px;border-radius:6px}
+.big:hover{background:#b81b13}
+.alt{background:var(--ink);color:#fff;font-weight:500;padding:10px 22px;border-radius:6px}
+.alt:hover{background:#24394a}
+#bar{height:6px;width:min(300px,70vw);background:#13202b2e;border-radius:3px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--red)}
+#keys{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:15px;margin:0;max-width:430px}
+#keys dt{font-weight:600}#keys dd{margin:0}
+#me{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:15px}#me{color:#c6d2dc;font-size:14px}#me input{height:44px;width:min(190px,100%);padding:0 12px;border:1.5px solid #ffffff4d;border-radius:6px;background:#ffffff14;color:#fff;user-select:text;-webkit-user-select:text}
+.inv{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}.inv:hover{background:#eef2f5}
+#net.bad{flex-basis:100%;max-width:44ch;color:#ffb3a8;font-weight:500}button:disabled{opacity:.45;cursor:default}
+#lbIn{display:flex;flex-direction:column;align-items:flex-start;gap:6px}#lbIn .or{color:#b9c7d3;font-size:15px}#lbIn .cd{display:flex;gap:8px}#lbIn .cd input{color:var(--ink)}#lbO1 p{color:#fff}#lobby{position:absolute;left:clamp(16px,3vw,44px);top:50%;transform:translateY(-50%);max-height:calc(100vh - 32px);overflow-y:auto}#lbCode{width:92px;height:44px;border:1.5px solid #13202b66;border-radius:6px;padding:0 12px;text-transform:uppercase;letter-spacing:.12em;font-weight:600;background:#fff;user-select:text;-webkit-user-select:text}
+#lobby{width:min(400px,100%);background:#fff;border-radius:10px;padding:20px 22px}#lobby h2{font-size:22px;margin:0 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}#lbC{color:var(--red)}#lbCp{font:500 14px "Golos Text",sans-serif;text-decoration:underline;margin-left:auto}
+#lbL{margin-bottom:14px}#lbNick,#lbUrl{height:44px;width:100%;padding:0 12px;margin-bottom:6px;border:1.5px solid #13202b66;border-radius:6px;background:#fff;user-select:text;-webkit-user-select:text}#lbL div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}#lbL b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lbL span{color:var(--soft)}#lbL .ok{color:#0b7a45;font-weight:600}
+#lobby p{font-size:15px;margin:0 0 14px;max-width:none}#lobby #lbT{margin:12px 0 0;color:var(--soft)}#lbA{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#lbA .big{padding:10px 22px;font-size:17px}#lbX{text-decoration:underline;padding:0 8px}
+.sc{display:flex;flex-direction:column;align-items:flex-start;gap:10px}#go .sc[hidden]{display:none}.big small{font:500 14px "Golos Text",sans-serif;margin-left:8px;opacity:.92}
+#lbE{width:100%;height:44px;border:1.5px solid #13202b66;border-radius:6px;background:#fff;padding:0 10px;margin:-4px 0 10px}
+#car{position:fixed;inset:0;z-index:5;overflow-y:auto;background:#fff;padding:clamp(16px,3vw,40px);--gold:#a86800}#car header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:0 auto 18px;max-width:1180px}#car h2{font-size:clamp(26px,4vw,40px);font-weight:800;margin:0;line-height:1}#carN{color:var(--gold);font-weight:600;font-size:18px}#carX{margin-left:auto}
+#trk{position:fixed;inset:0;z-index:5;overflow-y:auto;background:#fff;padding:clamp(16px,3vw,40px)}#trk header{display:flex;align-items:center;justify-content:space-between;margin:0 auto 18px;max-width:1240px}#trk h2{font-size:clamp(26px,4vw,40px);font-weight:800;margin:0;line-height:1}#trkP{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;max-width:1240px;margin:0 auto}.tk{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}.tk:hover,.tk:focus-visible{border-color:#14202b}.tk svg{display:block;width:100%;height:clamp(150px,30vh,260px);background:#e6eef4}.tk path{fill:none;stroke-linejoin:round;stroke-linecap:round}.tk .b{stroke:#fff;stroke-width:9}.tk .s{stroke:#8fa6b6;stroke-width:3}.tk .f{stroke:#1f7fd1;stroke-width:3.4;stroke-dasharray:2 6}.tk>div{padding:12px 14px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:baseline}.tk b{font-size:19px;font-weight:700}.tk i{font-style:normal;color:#a86800;letter-spacing:.06em}.tk p{grid-column:1/-1;margin:0;font-size:15px;line-height:1.4}.tk small{grid-column:1/-1;font-size:14px;color:var(--soft)}#trk .lg{max-width:1240px;margin:16px auto 0;font-size:14px;color:var(--soft)}#trk .lg i{display:inline-block;width:10px;height:10px;border-radius:5px;margin:0 6px 0 12px}@media(max-width:560px){.tk{flex-direction:row}.tk svg{width:34%;height:auto;min-height:150px}.tk>div{flex:1}}
+#carP{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:22px 28px;max-width:1180px;margin:0 auto}#car h3{font-size:18px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline}#car h3 small{font-weight:500;font-size:14px;color:var(--soft)}#car .rw,#carR{max-width:1180px;margin-left:auto;margin-right:auto}#car .rw{margin-top:28px}
+.ev{display:grid;grid-template-columns:1fr auto;gap:1px 10px;width:100%;text-align:left;padding:10px 12px;border-top:1px solid var(--line);align-items:baseline}.ev:hover:not(:disabled){background:#eef2f5}.ev b{font-weight:600}.ev i{font-style:normal;color:var(--gold);letter-spacing:.06em;font-size:17px}.ev span{grid-column:1/-1;font-size:14px;color:var(--soft)}.ev.new b::after{content:"нове";font-size:12px;font-weight:500;background:var(--red);color:#fff;border-radius:4px;padding:1px 6px;margin-left:8px}.ev:disabled{opacity:1}.ev:disabled b,.ev:disabled i{color:#7b8a96}
+#carP{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))!important}#carM{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:4px 20px;max-width:1180px;margin:0 auto;font-size:15px;color:var(--soft)}#carM div{display:flex;gap:8px}#carM i{font-style:normal;color:var(--gold)}#carM .got{color:var(--ink)}
+#carR{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px 20px;font-size:15px;color:var(--soft)}#carR div{display:flex;align-items:center;gap:10px;padding:4px 0}#carR i{width:26px;height:26px;border-radius:50%;flex:none;border:1.5px solid #13202b33}#carR .got{color:var(--ink);font-weight:500}
+.big:disabled:hover{background:var(--red)}
+@media(max-height:900px){#keys{display:none}}
+</style>
+<main id="menu">
+  <div id="main">
+    <h1><span>Перший</span> <span>сніг</span></h1>
+    <div id="go">
+      <div id="load"><span id="loadt">Готую гору</span><div id="bar"><i></i></div></div>
+      <div id="scM" class="sc" hidden><button class="big" id="bSolo">Грати</button><button class="nv" id="bLob">З друзями</button><button class="nv" id="bWear">Гардероб</button><button class="nv" id="bSet0">Налаштування</button></div>
+      <div id="scS" class="sc" hidden><button class="big" id="bCar">Кар’єра <small id="bCarN"></small></button><button class="nv s" id="bTrk">Траси</button><button class="nv s" id="bFree">Вільна їзда</button><button class="nv s" id="bFly">Вінгсьют</button><button class="nv s" id="bWild">Фрірайд на цілині</button><button class="nv s" id="bSch">Школа трюків</button><button class="nv s" id="bLearn">Навчитися їздити</button><button class="nv bk">Назад</button></div>
+      <div id="scF" class="sc" hidden><form id="lbIn" hidden><button type="button" class="nv" id="lbNew">Створити кімнату</button><span class="or">або зайти за кодом</span><div class="cd"><input id="lbCode" maxlength="4" placeholder="Код" aria-label="Код кімнати" autocomplete="off" spellcheck="false"><button class="alt inv">Увійти</button></div></form>
+      <div id="lbO1" class="rooms" hidden></div><button class="nv bk">Назад</button></div>
+      <div id="scW" class="sc" hidden><h2>Гардероб</h2><div id="wrG" role="group" aria-label="Готові образи"></div><div id="wrF"></div><button class="nv bk">Готово</button></div>
+    </div>
+    <div id="me" hidden><input id="nick" maxlength="18" placeholder="Твій нік" aria-label="Твій нік" autocomplete="off" spellcheck="false"><span id="net" role="status"></span></div>
+  </div>
+  <div id="dock"><div id="lkS" hidden><button type="button" id="lkP" aria-label="Попередній образ">‹</button><b id="lkN"></b><button type="button" id="lkX" aria-label="Наступний образ">›</button></div><div class="vehs" id="vehM" role="group" aria-label="На чому їдеш" hidden></div></div>
+  <section id="lobby" hidden aria-label="Кімната">
+    <h2>Кімната <span id="lbC"></span> <button id="lbCp">Копіювати</button></h2>
+    <input id="lbUrl" readonly hidden aria-label="Посилання для друзів">
+    <input id="lbNick" maxlength="18" placeholder="Твій нік" aria-label="Твій нік" autocomplete="off" spellcheck="false">
+    <div class="vehs" role="group" aria-label="На чому їдеш"></div>
+    <div id="lbL"></div>
+    <div class="seg" id="lbM" role="group" aria-label="Режим"><button data-m="free">Фрірайд</button><button data-m="race">Гонка</button><button data-m="wing">Вінгсьют</button><button data-m="ev">Кар’єра</button></div>
+    <select id="lbE" aria-label="Подія кар’єри" hidden></select>
+    <p id="lbMt"></p>
+    <div id="lbO2" class="rooms" hidden></div>
+    <div id="lbA"><button class="big" id="lbR">Готовий</button><button class="alt" id="lbS">Почати зараз</button><button class="alt" id="lbJ" hidden>Приєднатись до заїзду</button><button id="lbX">Вийти</button></div>
+    <p id="lbT"></p>
+  </section>
+</main>
+<section id="trk" hidden aria-label="Траси">
+  <header><h2>Траси</h2><button class="alt" id="trkX">Закрити</button></header>
+  <div id="trkP"></div>
+  <p class="lg"><i style="background:#14202b"></i>старт і фініш <i style="background:#e0342a"></i>стрибок <i style="background:#1f7fd1"></i>політ</p>
+</section>
+<section id="car" hidden aria-label="Кар’єра">
+  <header><h2>Кар’єра</h2><span id="carN"></span><button class="alt" id="carX">Закрити</button></header>
+  <div id="carP"></div>
+  <h3 class="rw">Контракти спонсорів <small id="carMn"></small></h3><div id="carM"></div>
+  <h3 class="rw">Нагороди</h3><div id="carR"></div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 3px #0a1a2899,0 0 14px #0a1a2866}
+#hud::before{content:"";position:absolute;inset:auto 0 0;height:150px;background:linear-gradient(#0c1c2b00,#0c1c2b66)}
+#spd{position:absolute;right:clamp(16px,3vw,36px);bottom:78px;text-align:right}
+#spd .num{font-size:clamp(44px,6.4vw,72px);font-weight:800;line-height:1;display:inline-block;transform:skewX(-9deg)}
+#spd small{font-size:15px}
+#edge{position:absolute;left:50%;bottom:30px;width:min(280px,36vw);transform:translateX(-50%);text-align:center;font-size:14px}
+#edge div{height:8px;border-radius:4px;background:#0f1e2b66;position:relative;margin-bottom:6px}
+#edge i{position:absolute;top:0;height:100%;left:50%;width:0;background:#fff;border-radius:4px}
+#edge b{position:absolute;left:0;top:11px;height:4px;width:0;background:var(--red);border-radius:2px}
+#pts{position:absolute;left:clamp(16px,3vw,36px);top:clamp(12px,3vw,26px);font-size:15px}
+#pts .num{font-size:clamp(28px,3.4vw,42px);font-weight:800;line-height:1.1;display:inline-block;transform:skewX(-9deg)}
+#trick{position:absolute;left:0;right:0;top:20%;text-align:center;opacity:0;transition:opacity .35s}
+#trick.on{opacity:1}
+#trick .num{font-size:clamp(22px,3.6vw,38px);font-weight:800}
+#lesson{position:absolute;left:clamp(12px,3vw,36px);top:clamp(12px,3vw,30px);width:min(350px,calc(100vw - 96px));background:var(--paper);color:var(--ink);text-shadow:none;border-radius:8px;padding:16px 18px;pointer-events:auto}
+#lesson h2{font-size:18px;margin:0 0 6px;line-height:1.2}
+#lesson p{margin:0 0 12px;font-size:15px}
+#lp{height:8px;border-radius:4px;background:var(--line);overflow:hidden}#lp i{display:block;height:100%;width:0;background:var(--red)}
+#lesson footer{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--soft);margin-top:4px}
+#lesson button{text-decoration:underline;padding:0 0 0 12px}
+#bSet{position:absolute;right:clamp(12px,3vw,30px);top:clamp(12px,3vw,26px);pointer-events:auto;background:var(--paper);color:var(--ink);text-shadow:none;border-radius:6px;padding:8px 16px;font-weight:500}
+#fps{position:absolute;left:50%;transform:translateX(-50%);top:4px;font-size:13px}#crewR{color:var(--soft);font-size:13px}
+#tags{position:absolute;inset:0;overflow:hidden}
+.tag{position:absolute;left:0;top:0;text-align:center;font-size:14px;line-height:1.2;white-space:nowrap}.tag b{font-weight:600;display:block}.tag q{quotes:none;display:block;order:-1;background:#fff;color:var(--ink);text-shadow:none;border-radius:8px;padding:5px 10px;margin-top:4px;max-width:260px;white-space:normal}
+#crew{position:absolute;right:clamp(12px,3vw,30px);top:calc(clamp(12px,3vw,26px) + 54px);width:216px;background:#ffffffeb;color:var(--ink);text-shadow:none;border-radius:8px;padding:12px;pointer-events:auto}
+#crew h2{font-size:14px;margin:0 0 4px;line-height:1.3}
+#crewL button{display:block;width:100%;text-align:left;padding:5px 8px;margin:0 -8px;width:calc(100% + 16px);border-radius:6px;font-size:14px;line-height:1.25}#crewL button:hover{background:#13202b14}#crewL b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}#crewL span{color:var(--soft);font-size:13px}
+#crew footer{display:flex;gap:6px;margin-top:6px}#crew footer button{flex:1;background:var(--ink);color:#fff;border-radius:6px;font-size:14px;font-weight:500;padding:4px 6px;line-height:1.15}
+#race{position:absolute;left:0;right:0;top:clamp(12px,3vw,26px);text-align:center;font-size:15px}#race .num{font-size:clamp(20px,3vw,30px);font-weight:800}
+#offer{position:absolute;left:50%;top:32%;transform:translateX(-50%);width:min(330px,calc(100vw - 32px));background:#fff;color:var(--ink);text-shadow:none;border-radius:8px;padding:18px;pointer-events:auto}#offer h2{font-size:18px;margin:0 0 4px;line-height:1.25;overflow-wrap:anywhere}#offer p{margin:0 0 14px}#offer .big{font-size:16px;padding:8px 18px}#offerN{padding:0 14px;text-decoration:underline}
+@media(max-width:640px){#race{top:80px;padding:0 12px}}
+#mis{position:absolute;left:clamp(16px,3vw,36px);top:calc(clamp(12px,3vw,26px) + 92px);font-size:15px;line-height:1.5;max-width:min(330px,46vw)}#mis b{font-weight:600}
+#fd{position:absolute;right:clamp(16px,7vw,130px);top:36%;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-shadow:none}#fdL{display:flex;flex-direction:column;align-items:flex-start;gap:6px}#fdL div,#fdN,#fdG{display:flex;gap:10px;align-items:baseline;background:#10181fd9;color:#fff;border-radius:20px;padding:6px 18px;font-size:clamp(15px,1.5vw,19px);animation:fdi .22s ease-out}#fdL b{font-weight:600}#fdL .top{background:linear-gradient(90deg,#c98500,#e0a21c);color:#1a1204}#fdL .nm{background:linear-gradient(90deg,#d9601a00,#d9601a 26%,#e67a2e);padding-left:52px;color:#fff}#fdG{background:linear-gradient(90deg,#c98d1200,#c98d12 26%,#dba62a);padding-left:52px;color:#1a1204;animation:none}#fdG[hidden]{display:none}#fdG b{font-weight:600}#fdL .bad{opacity:.75;text-decoration:line-through}#fdN{background:#ffffffe6;color:var(--ink);font-weight:600}#fdN[hidden]{display:none}#fdS{font-size:clamp(26px,3vw,38px);font-weight:800;color:#fff;text-shadow:0 1px 3px #0a1a2899;padding-left:16px}@keyframes fdi{from{transform:translateX(40px);opacity:0}}
+#tc{position:absolute;left:0;right:0;bottom:96px;text-align:center}#tcT{display:inline-block;font:600 clamp(18px,2.4vw,26px)/1.2 "Golos Text",sans-serif}#tc.c-warn #tcT{background:var(--red);text-shadow:none;border-radius:6px;padding:8px 18px}#tc.c-ok #tcT{color:#7dffb4}
+@media(max-width:760px){#mis{top:150px}}
+/* під час їзди на екрані лише цифри: налаштування на Esc, чат на Enter */
+@media(hover:hover){#bSet,#crew footer{display:none}}
+@media(hover:none) and (pointer:coarse){#tc{bottom:250px}#mis{display:none}}
+#res{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow-y:auto;background:#fff;color:var(--ink);text-shadow:none;border-radius:10px;padding:22px 24px;pointer-events:auto}#res h2{font-size:22px;margin:0;line-height:1.15}#resS{font-size:46px;line-height:1.15;color:#c98500;letter-spacing:.08em}#res p{margin:0 0 6px}#resX{font-weight:600;font-size:19px}#resB{color:var(--soft)}#resW{background:#fff3d6;border-radius:6px;padding:8px 12px;font-weight:500}#resL div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}#resL b{font-weight:600}#resA{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#resA .big{font-size:16px;padding:10px 18px}#resG{text-decoration:underline;padding:0 8px}
+#bench{position:absolute;left:clamp(12px,3vw,36px);top:clamp(12px,3vw,30px);width:min(400px,calc(100vw - 24px));background:#fff;color:var(--ink);text-shadow:none;border-radius:8px;padding:18px;pointer-events:auto}#bench h2{font-size:18px;margin:0 0 6px}#bench p{margin:0 0 10px;font-size:14px;color:var(--soft);overflow-wrap:anywhere}#bnL div{padding:8px 0;border-top:1px solid var(--line)}#bnL b{display:block;font-weight:600}#bnL span{font-size:13px;color:var(--soft)}#bnA{margin-top:10px}#bnA .big{font-size:16px;padding:8px 18px}#bnX{padding:0 14px;text-decoration:underline}
+#log{position:absolute;left:clamp(16px,3vw,36px);bottom:36px;max-width:min(360px,60vw);font-size:15px;overflow-wrap:anywhere}#log b{font-weight:600}
+#chat{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);width:min(420px,calc(100vw - 32px));pointer-events:auto}#chat input{width:100%;height:46px;border:0;border-radius:8px;padding:0 14px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
+#touch{position:absolute;inset:auto 0 96px;display:none;justify-content:space-between;padding:0 14px}
+#touch div{display:flex;gap:10px;flex-wrap:wrap;max-width:150px}
+#touch button{pointer-events:auto;touch-action:none;background:#ffffffd9;color:var(--ink);text-shadow:none;width:66px;height:62px;border-radius:12px;font-size:14px;font-weight:600}
+@media(hover:none) and (pointer:coarse){#touch{display:flex}#edge{display:none}}
+</style>
+<div id="hud" hidden>
+  <div id="spd"><span class="num" id="vS">0</span> <small>км/год</small><br><small id="vT">На схилі</small></div>
+  <div id="edge"><div><i id="eI"></i><b id="eB"></b></div><span id="eT">Кант 0°</span></div>
+  <div id="pts"><span class="num" id="vP">0</span><br><span id="vD">0 м</span></div>
+  <div id="trick" role="status"><span class="num" id="tN"></span><br><span id="tP"></span></div>
+  <section id="lesson" hidden><h2 id="lH"></h2><p id="lT"></p><div id="lp"><i id="lB"></i></div><footer><span id="lN"></span><button id="lS">Пропустити</button></footer></section>
+  <div id="tags"></div>
+  <button id="bSet">Налаштування</button>
+  <section id="crew" hidden aria-label="Гравці"><h2 id="crewH"></h2><small id="crewR"></small><div id="crewL"></div><footer><button id="bRace">Гонка</button><button id="bChat">Чат</button></footer></section>
+  <span id="fps" hidden></span>
+  <div id="race" hidden><span class="num" id="raceT"></span><br><span id="raceP"></span></div>
+  <section id="offer" hidden><h2 id="offerT"></h2><p id="offerS"></p><button class="big" id="offerY">Участь (J)</button><button id="offerN">Пропустити</button></section>
+  <div id="mis" hidden><b>Контракти</b><div id="misL"></div></div>
+  <div id="fd"><div id="fdL"></div><div id="fdG" hidden><b>Політ біля землі</b><span></span></div><div id="fdN" hidden></div><b id="fdS" class="num"></b></div>
+  <div id="tc" hidden><span id="tcT"></span></div>
+  <section id="res" hidden aria-label="Результат"><h2 id="resT"></h2><div id="resS" role="img"></div><p id="resX"></p><p id="resB"></p><p id="resW" hidden></p><div id="resL"></div><div id="resA"><button class="big" id="resN"></button><button class="alt" id="resR">Ще раз</button><button class="alt inv" id="resC">Кар’єра</button><button id="resG">Кататися далі</button></div></section>
+  <section id="bench" hidden aria-label="Тест швидкості"><h2>Тест швидкості</h2><p id="bnT"></p><div id="bnL"></div><div id="bnA" hidden><button class="big" id="bnS"></button><button id="bnX">Закрити</button></div></section>
+  <div id="log" role="log"></div>
+  <form id="chat" hidden><input id="chatI" maxlength="90" placeholder="Напиши і натисни Enter" aria-label="Повідомлення" autocomplete="off"></form>
+  <div id="touch"><div><button data-k="KeyA">Вліво</button><button data-k="KeyD">Вправо</button></div><div><button data-k="KeyW">Розгін</button><button data-k="KeyS">Гальмо</button><button data-k="Space">Стрибок</button><button data-k="KeyQ">Світч, корк</button><button data-k="ShiftLeft">Граб</button><button data-k="KeyX">Крила</button></div></div>
+</div>
+
+<style>
+#set{position:fixed;inset:0 0 0 auto;width:min(430px,100vw);background:var(--paper);overflow-y:auto;padding:22px 24px 32px;user-select:text}
+#set header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+#set h2{font-size:24px;margin:0;line-height:1.1}
+#set h3{font-size:17px;margin:24px 0 8px;padding-top:16px;border-top:1px solid var(--line)}
+.r{display:grid;grid-template-columns:1fr auto;gap:0 12px;margin:0 0 10px;font-size:15px}
+.r output{font-weight:600}
+.r input[type=range]{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--red)}
+.r small{grid-column:1/-1;color:var(--soft);font-size:13px;margin-top:-4px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.seg button{border:1.5px solid var(--line);border-radius:6px;padding:6px 13px;font-size:15px}
+.seg button:hover{border-color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg .sw.lk{opacity:.35;cursor:default;background-image:linear-gradient(45deg,#0000 45%,#fff 45% 55%,#0000 55%)!important}.seg .sw{width:44px;padding:0;border-color:#0002}
+.seg .sw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px;background:var(--c)}
+.vehs{display:flex;gap:6px;width:min(100%,360px)}.vehs[hidden]{display:none}#lobby .vehs{margin:4px 0 8px}.vehs button{display:flex;flex-direction:column;align-items:center;gap:1px;flex:1 1 0;min-width:0;min-height:58px;padding:5px 4px;border:1.5px solid #13202b40;border-radius:6px;background:#ffffffd9;color:var(--ink);font-size:13px;font-weight:600}.vehs button:hover{border-color:var(--ink)}.vehs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.rooms{margin:10px 0 12px;max-width:420px}.rooms[hidden]{display:none}.rooms p{margin:0 0 6px;font-weight:600}.rooms button{display:flex;justify-content:space-between;gap:16px;width:100%;min-height:44px;align-items:center;padding:0 12px;margin-bottom:6px}
+.mv{margin:0;font-size:15px}.mv dt{font-weight:600;margin-top:10px}.mv dd{margin:0;color:var(--soft)}
+.lab{font-size:15px;margin:0 0 6px}
+</style>
+<aside id="set" hidden aria-label="Налаштування">
+  <header><h2>Налаштування</h2><button class="big" id="bClose" style="font-size:16px;padding:8px 18px">Їхати</button></header>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px"><button class="alt" id="bBackL" hidden>Повернутись у лобі</button><button class="alt" id="bMenu">Вийти в головне меню</button><button class="alt inv" id="bTest">Тест швидкості</button></div>
+  <div id="form"></div>
+</aside>
+
+<script src="three.min.js?v=170c6789"></script>
+<script src="online.js?v=f8017013"></script>
+<script src="body.js?v=6d6a4157"></script>
+<script src="game.js?v=149e4cca"></script>
+</body>
+</html>

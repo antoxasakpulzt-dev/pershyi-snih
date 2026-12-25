@@ -15,7 +15,7 @@ const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 
 /* ---------- налаштування ---------- */
 const DEF = { resp: 55, radius: 11, grip: 60, pivot: 50, brake: 7, brakeSoft: 35, glide: 60, jump: 60, spin: 60, assist: 60,
-  stance: 'regular', camDist: 3.7, fov: 68, sens: 50, quality: 'k8', gv: 0, nick: '', showFps: 'off', autoRes: /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'on' : 'off', slo: 'off', ride: 'board', ctl: 'rr', land: 'auto', hint: 'on', snow: 35, wind: 50, time: 'morning', vol: 60,
+  stance: 'regular', camDist: 3.7, fov: 68, sens: 50, quality: 'k8', gv: 0, nick: '', showFps: 'off', autoRes: 'on', slo: 'off', ride: 'board', ctl: 'rr', land: 'auto', hint: 'on', snow: 35, wind: 50, time: 'morning', vol: 60,
   jacket: '#c23a28', pants: '#2b3138', helmet: '#f1f3f4', board: '#19a7a0', hat: 'helmet', top: 'shell', pnt: 'cargo', hood: 'down', eyew: 'goggles', face: 'mask', sleeve: '#c23a28' };
 const S = { ...DEF };
 try { const o = JSON.parse(localStorage.getItem('firstsnow.v1') || '{}'); for (const k in DEF) if (typeof o[k] === typeof DEF[k]) S[k] = o[k]; } catch (e) {}
@@ -25,10 +25,10 @@ const PHN = /Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.maxTo
   low:  { px: () => Math.min(devicePixelRatio, 1.5), out: 2.1e6, inr: 1.0e6, min: .45e6, d0: 1, lite: 1, shadow: 1024, rs: 1024, ao: 0, ps: .08, l0: 16, near: 55, view: 9, flakes: 1500, trail: 1024 },
   mid:  { px: () => Math.min(devicePixelRatio, 2), out: 3.7e6, inr: 2.1e6, min: .8e6, d0: .85, lite: 0, shadow: 2048, rs: 1536, ao: 1, ps: .06, l0: 24, near: 85, view: 12, flakes: 3000, trail: 2048 },
   high: { px: () => Math.max(1.5, Math.min(devicePixelRatio * 1.25, 2.5)), out: 6.6e6, inr: 4.2e6, min: .9e6, d0: .62, lite: 0, shadow: 4096, rs: 2048, ao: 1, ps: .04, l0: 32, near: 110, view: 13, flakes: 5000, trail: 2048 },
-  ultra: { px: () => Math.max(1.25, Math.min(devicePixelRatio, 2)), out: 8.3e6, inr: 5.6e6, min: 1.6e6, d0: 1, lite: 0, shadow: 8192, rs: 4096, ao: 1, ps: .035, l0: 40, near: 130, view: 14, flakes: 6000, trail: 4096 },
+  ultra: { px: () => Math.max(1.25, Math.min(devicePixelRatio, 2)), out: 8.3e6, inr: 5.6e6, min: 1.7e6, d0: .85, lite: 0, shadow: 4096, rs: 2048, ao: 1, ps: .035, l0: 36, near: 120, view: 13, flakes: 6000, trail: 2048 },
   k8:   PHN ? { px: () => Math.min(7680 / innerWidth, Math.sqrt(14e6 / (innerWidth * innerHeight))), cv: 7680, out: 2.6e6, inr: 1.4e6, min: .5e6, d0: .9, lite: 1, shadow: 2048, rs: 1024, ao: 0, ps: .06, l0: 18, near: 60, view: 10, flakes: 1800, trail: 1024 }
-    : { px: () => Math.min(7680 / innerWidth, Math.sqrt(33.2e6 / (innerWidth * innerHeight))), cv: 7680, out: 8.3e6, inr: 5.6e6, min: 1.2e6, d0: 1, lite: 0, shadow: 8192, rs: 4096, ao: 1, ps: .035, l0: 40, near: 130, view: 14, flakes: 6000, trail: 4096 } };
-if (S.gv < 35) { S.gv = 35; S.quality = DEF.quality; S.autoRes = DEF.autoRes; save(); } if (!QUAL[S.quality]) S.quality = 'mid';
+    : { px: () => Math.min(7680 / innerWidth, Math.sqrt(33.2e6 / (innerWidth * innerHeight))), cv: 7680, out: 5.2e6, inr: 4.2e6, min: 1.7e6, d0: .68, lite: 0, shadow: 4096, rs: 2048, ao: 1, ps: .04, l0: 32, near: 110, view: 13, flakes: 5000, trail: 2048 } };
+if (S.gv < 36) { S.gv = 36; S.quality = DEF.quality; S.autoRes = DEF.autoRes; save(); } if (!QUAL[S.quality]) S.quality = 'mid';
 let Q = QUAL[S.quality];
 const TIMES = {
   morning: { sun: [-.78, .33, -.55], sc: '#ffe6c4', si: 4.1, sky: '#a6c0e4', gr: '#aebfda', hi: 1.5, zen: '#2f66ad', hor: '#c3d4e6', fs: '#ffe0be', fd: .00108, ex: .80, star: 0 },
@@ -1896,7 +1896,7 @@ const frame = t => { requestAnimationFrame(frame); const raw = (t - last) / 1000
   if (raw < .25) fps = lerp(fps, 1 / raw, .06); if ((fpT += raw) > .4) { fpT = 0; $('fps').hidden = S.showFps !== 'on' && !BN; $('fps').textContent = `${Math.round(fps)} FPS${GT.n > 5 ? `, відеокарта ${GT.ms.toFixed(1)} мс` : ''}, кадр ${W0}×${H0}, вихід ${CW}×${CH}`; } if (BN) benchStep(raw); if (S.autoRes === 'on') tune(raw); else if (mode === 'play' && !BN && fps < 20) { if ((lowT += raw) > 9) { lowT = 0; if (S.quality !== 'low') { S.quality = { k8: 'high', ultra: 'high', high: 'mid', mid: 'low' }[S.quality]; applyQ(); sync(); save(); fps = 60; toast('Відеокарта не тягне', 'Знизив якість на крок'); } } } else lowT = 0; };
 /* тримаємо 60 кадрів: міряємо навантаження і самі добираємо внутрішню роздільність */
 let lowT = 0, slowN = 0, capS = 9, capT = 0; const tune = raw => { if ((resT += raw) < .5) return; resT = 0; const inn = Math.min(1, Math.sqrt(Q.inr / (W1 * H1))), lo = Math.min(1, Math.sqrt(Q.min / (W1 * H1)) / inn), hasT = GT.n > 8; let k = 1; const now = performance.now(); if (fps < 56.5) { capS = Math.min(capS, dynS); capT = now; k = clamp(Math.sqrt(fps / 60), .8, .96); } else if (fps > 58.4 && ++upW > 3) { upW = 0; if (now - capT > 25000) capS = 9; if (dynS * 1.07 < capS) k = 1.07; } if (k !== 1) { const n = clamp(dynS * k, lo, 1); if (Math.abs(n - dynS) > .015) { dynS = n; sizeIn(); GT.n = 0; fps = Math.max(fps, 57); } }
-  const over = dynS <= lo + .02 && fps < 42; slowN = over ? slowN + 1 : 0; if (slowN > 5 && S.quality !== 'low' && mode === 'play' && !BN) { slowN = 0; S.quality = { k8: 'high', ultra: 'high', high: 'mid', mid: 'low' }[S.quality]; applyQ(); sync(); save(); fps = 60; toast('Якість знижено', 'Щоб гра йшла плавно'); } };
+  const over = dynS <= lo + .02 && fps < (S.quality === 'k8' ? 24 : 42); slowN = over ? slowN + 1 : 0; if (slowN > 5 && S.quality !== 'low' && mode === 'play' && !BN) { slowN = 0; S.quality = { k8: 'high', ultra: 'high', high: 'mid', mid: 'low' }[S.quality]; applyQ(); sync(); save(); fps = 60; toast('Якість знижено', 'Щоб гра йшла плавно'); } };
 /* тест швидкості: одна й та сама траса на кожній якості */
 let BN = null; const QN = { low: 'Швидко', mid: 'Баланс', high: 'Максимум', ultra: 'Кіно', k8: '8K' };
 const benchRun = () => { if (BN) return; BN = { i: -1, t: 0, g: [], f: [], out: [], keep: { q: S.quality, a: S.autoRes, x: R.p.x, z: R.p.z, pts: R.pts } }; S.autoRes = 'on'; FR.on = false; lesson = -1; showLesson(); if (RC) endRace(); HOLD = null; setMode('play'); $('bench').hidden = false; $('bnA').hidden = true; $('bnT').textContent = 'Їду трасою на кожній якості, це близько 30 секунд.'; $('bnL').replaceChildren(); benchNext(); };

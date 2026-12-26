@@ -39,7 +39,7 @@ button{min-height:44px;border:0;cursor:pointer;background:none}
 #menu .big{font:600 clamp(19px,1.8vw,26px)/1.1 Unbounded,"Golos Text",sans-serif;padding:17px 30px;border-radius:0;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);padding-right:44px;margin-left:calc(clamp(20px,3.2vw,50px)*-1);padding-left:clamp(20px,3.2vw,50px);margin-bottom:6px}
 #lobby .big{clip-path:none!important;margin:0!important;padding:10px 22px!important;font:600 17px "Golos Text",sans-serif!important;border-radius:6px!important}
 #dock{position:absolute;right:clamp(16px,3vw,44px);bottom:clamp(16px,2.6vw,34px);left:var(--sw);display:flex;justify-content:center;align-items:flex-end;gap:14px 26px;flex-wrap:wrap}
-#lkS{display:flex;align-items:center;gap:4px;background:#0f1a24e6;color:#fff;border-radius:8px;height:58px;padding:0 6px}#lkS b{min-width:132px;text-align:center;font-weight:600;font-size:16px}#main.w~#dock #lkS{display:none}#lkS button{width:44px;height:44px;border-radius:6px;font-size:22px;line-height:1}#lkS button:hover{background:#ffffff1f}
+#lkS{display:flex;align-items:center;gap:4px;background:#0f1a24e6;color:#fff;border-radius:8px;height:58px;padding:0 6px}#lkS b{min-width:132px;text-align:center;font-weight:600;font-size:16px}#main.w~#dock #lkS{display:none}[hidden]{display:none!important}#lkS button{width:44px;height:44px;border-radius:6px;font-size:22px;line-height:1}#lkS button:hover{background:#ffffff1f}
 #dock .vehs{width:auto}#dock .vehs button{width:82px;border:0;background:#0f1a24e6;color:#fff;border-radius:8px;min-height:58px}#dock .vehs button:hover{background:#22394b}#dock .vehs button[aria-pressed=true]{background:#fff;color:var(--ink)}
 #scW{gap:0;align-items:stretch;padding-bottom:20px}#wrG{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 20px}.lkc{padding:0;border-radius:8px;overflow:hidden;background:#1d2d3b;color:#fff;font-size:14px;font-weight:600;outline-offset:2px;min-height:0}.lkc img{display:block;width:100%;aspect-ratio:9/10;object-fit:cover}.lkc span{display:block;padding:6px 4px 7px;white-space:nowrap}.lkc[aria-pressed=true]{outline:3px solid var(--red)}.lkc:hover{background:#2b4256}
 #scW h2{font-size:clamp(24px,2.4vw,34px);margin:0 0 14px;font-weight:800}#scW .lab{color:#b9c7d3;font-size:14px;margin:0 0 6px}#scW .seg{margin-bottom:14px}#scW .seg button{border-color:#ffffff42;color:#fff;padding:5px 11px}#scW .seg button:hover{border-color:#fff}#scW .seg button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}#scW .seg .sw{width:38px;min-height:38px;border-color:#ffffff38}#scW .seg .sw[aria-pressed=true]{background:var(--c);outline:3px solid #fff}
@@ -158,9 +158,11 @@ button{min-height:44px;border:0;cursor:pointer;background:none}
 #chat{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);width:min(420px,calc(100vw - 32px));pointer-events:auto}#chat input{width:100%;height:46px;border:0;border-radius:8px;padding:0 14px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
 #touch{position:absolute;inset:auto 0 96px;display:none;justify-content:space-between;padding:0 14px}
 #touch div{display:flex;gap:10px;flex-wrap:wrap;max-width:150px}
+#hit{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#0000 34%,#05080ccc 100%)}
 #touch button{pointer-events:auto;touch-action:none;background:#ffffffd9;color:var(--ink);text-shadow:none;width:66px;height:62px;border-radius:12px;font-size:14px;font-weight:600}
 @media(hover:none) and (pointer:coarse){#touch{display:flex}#edge{display:none}}
 </style>
+<div id="hit" aria-hidden="true"></div>
 <div id="hud" hidden>
   <div id="spd"><span class="num" id="vS">0</span> <small>км/год</small><br><small id="vT">На схилі</small></div>
   <div id="edge"><div><i id="eI"></i><b id="eB"></b></div><span id="eT">Кант 0°</span></div>
@@ -212,7 +214,7 @@ button{min-height:44px;border:0;cursor:pointer;background:none}
 <script src="three.min.js?v=170c6789"></script>
 <script src="online.js?v=f8017013"></script>
 <script src="tex.js?v=2db2d191"></script>
-<script src="body.js?v=5dd3a716"></script>
-<script src="game.js?v=d09e390a"></script>
+<script src="body.js?v=aae4251c"></script>
+<script src="game.js?v=de17aba4"></script>
 </body>
 </html>
